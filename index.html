@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#003366"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NSVS Exams">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>NSVS Exams</title>
+<style>
+:root{--n:#003366;--g:#D4AF37;--bg:#f2f5f9;--t:#1a2433;--m:#667085;--r:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t);padding-bottom:84px}
+header{background:var(--n);color:#fff;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;border-bottom:3px solid var(--g)}
+header svg{width:42px;height:42px;flex:none}header b{display:block;font-size:15px}header small{color:var(--g);font-size:12px}
+#pill{display:none;position:sticky;top:0;z-index:6;color:#fff;padding:7px 12px;font-size:13px;font-weight:600;align-items:center;justify-content:space-between;gap:8px}
+#pill button{width:auto;margin:0;padding:5px 12px;font-size:12px;background:#fff;color:var(--n);border-radius:14px}
+#ib{background:#fff6d6;border-bottom:1px solid var(--g);padding:8px 12px;font-size:13px;display:none}#ib button{width:auto;display:inline-block;margin:4px 6px 0 0;padding:7px 12px;font-size:13px}
+main{padding:12px;max-width:720px;margin:auto}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+h3{margin:0 0 8px;color:var(--n)}
+input,select,button{font:inherit;width:100%;padding:13px;border:1.5px solid #c5cedb;border-radius:10px;background:#fff;color:var(--t);margin:4px 0 10px}
+button{background:var(--n);color:#fff;border:0;font-weight:700}button.g{background:var(--g);color:#000}button.o{background:#fff;color:var(--n);border:1.5px solid var(--n)}
+label{font-size:12px;font-weight:600;color:var(--m)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--n);border-top:3px solid var(--g);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav a{flex:1;text-align:center;color:#cbd5e1;padding:8px 2px;font-size:11px;cursor:pointer}nav a.on{color:var(--g);font-weight:700}nav a i{display:block;font-size:21px;font-style:normal}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.g4 input{padding:11px 2px;text-align:center;margin:2px 0;font-size:17px}
+.bad{border-color:var(--r)!important;background:#fdecea!important}
+.res{font-size:13px;margin-top:4px}.bar{height:9px;background:#e3e8ef;border-radius:5px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--g)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.stat{background:var(--n);color:#fff;border-radius:10px;padding:10px;text-align:center}.stat b{display:block;font-size:20px;color:var(--g)}.stat small{font-size:11px;color:#fff}
+.lock{display:inline-block;background:#fff6d6;border:1px solid var(--g);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;z-index:20;pointer-events:none;max-width:90%;text-align:center}#toast.s{opacity:1}
+small{color:var(--m)}
+</style></head><body>
+<header><img src="icon-192.png" alt="NSVS" style="width:44px;height:44px;border-radius:50%;background:#fff;flex:none"><div><b>Nilespring Secondary Vocational School</b><small>God In Us · NSVS Exams</small></div></header>
+<div id="pill"><span></span><button onclick="syncPendingMarks(1)">Sync Now</button></div>
+<div id="ib"></div><main id="v"></main><nav id="nv"></nav><div id="toast"></div>
+<script>
+/* ===== CONFIG: paste your deployed Google Apps Script Web App URL ===== */
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzk2sgB0jFuiix0sXIPVb4JyQPCPmFzFaTh-D9QlzJDV1D_HPhgWn8uZT8AOzZOq17R/exec';
+/* ====================================================================== */
+const $=s=>document.querySelector(s),K='nsvs_exams_v2',CL=['S.1','S.2','S.3','S.4','S.5','S.6'],TERMS=['Term 1','Term 2','Term 3'],
+YRS=Array.from({length:10},(_,i)=>2026+i),
+O={ENG:['ENGLISH','112'],MATH:['MATHEMATICS','456'],BIO:['BIOLOGY','553'],CHEM:['CHEMISTRY','545'],PHY:['PHYSICS','535'],GEO:['GEOGRAPHY','273'],HIST:['HISTORY','241'],ENT:['ENTREPRENEURSHIP','845'],AGRI:['AGRICULTURE','527'],ICT:['ICT','840'],KISW:['KISWAHILI','366'],FREN:['FRENCH','314'],'C.R.E':['C.R.E','223']},
+A={MATH:['MATHEMATICS','P425'],LIT:['LITERATURE','P310'],PHY:['PHYSICS','P510'],BIO:['BIOLOGY','P530'],CHEM:['CHEMISTRY','P525'],GEO:['GEOGRAPHY','P250'],HIST:['HISTORY','P210'],ENT:['ENTREPRENEURSHIP','P230'],AGRI:['AGRICULTURE','P515'],CRE:['C.R.E','P245'],ECON:['ECONOMICS','P220'],'SUB-ICT':['SUBSIDIARY ICT','S850'],'SUB-MATH':['SUBSIDIARY MATHS','S475'],GP:['GENERAL PAPER','S101']},
+RM={A:['Excellent performance','Achieved MOST or ALL competencies exceedingly well. The learner is excellent in most or all areas of subject.'],B:['Very good work','Achieved MOST BUT NOT ALL competencies well. The learner is very good in a number of areas in the subject.'],C:['Good, can do better','Achieved a good number of competencies in the subject.'],D:['Fair, work harder','Achieved a basic number of competencies in the subject.'],E:['Needs urgent improvement','Achieved the bare minimum number of competencies in the subject, just enough to exhibit the required knowledge and skills.']},
+AD={A:'Exceptional',B:'Outstanding',C:'Satisfactory',D:'Basic',E:'Elementary'},PASS=40,
+esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+id=s=>s.replace(/\W/g,'_'),isA=c=>c>='S.5',
+tbl=c=>isA(c)?A:O,
+subs=c=>Object.keys(tbl(c)).filter(h=>!(c==='S.3'&&(h==='KISW'||h==='FREN'))),
+code=(c,h)=>tbl(c)[h][1],
+sn=(c,i)=>'NSVS/26/'+'ABCDEF'[CL.indexOf(c)]+String(i).padStart(3,'0'),
+key=(x,s)=>[x.y,x.t,s,x.h].join('|'),PW={};
+CL.forEach(c=>subs(c).forEach(h=>PW[(c+' '+code(c,h)).toUpperCase()]={c,h}));
+let T='login',Q='',busy=0,dp=null,ibOff=0,D=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d)return d}catch(e){}
+ const N=['Akol Grace','Okello Daniel','Amani Joy','Drateru Peter','Aluma Sarah'];
+ return{s:null,x:{},m:{},cfg:{y:new Date().getFullYear(),t:'Term 1',ok:0},st:CL.flatMap(c=>N.map((n,i)=>({sn:sn(c,i+1),c,name:n})))}}
+function save(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){toast('Storage full or blocked!')}}
+function toast(m){const t=$('#toast');t.textContent=m;t.className='s';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',2600)}
+/* ---------- context (class, subject, period) ---------- */
+function cx(){const s=D.s,x=D.x=D.x||{};
+ if(s.admin){x.c=x.c||'S.1';if(!subs(x.c).includes(x.h))x.h=subs(x.c)[0];x.y=x.y||D.cfg.y;x.t=x.t||D.cfg.t;return x}
+ if(!s.un.some(u=>u.c===x.c&&u.h===x.h)){x.c=s.un[0].c;x.h=s.un[0].h}
+ return{c:x.c,h:x.h,y:D.cfg.y,t:D.cfg.t}}
+const roster=c=>D.st.filter(s=>s.c===c),rec=(x,s)=>D.m[key(x,s)],allowed=r=>D.s&&(D.s.admin||D.s.un.some(u=>u.c===r.c&&u.h===r.h)),
+pend=()=>Object.values(D.m).filter(r=>r.st==='pending'&&allowed(r));
+/* ---------- grading ---------- */
+const pg=x=>x>=80?'D1':x>=70?'D2':x>=65?'C3':x>=60?'C4':x>=55?'C5':x>=50?'C6':x>=45?'P7':x>=40?'P8':'F9';
+function calc(c,h,v){v=v||{};
+ if(!isA(c)){const e=[v.c1,v.c2].filter(x=>x!=null),eo=v.eot;if(!e.length&&eo==null)return null;
+  const aoi=e.length?e.reduce((a,b)=>a+b)/e.length*2:0,tot=aoi+(eo||0),g=tot>=80?'A':tot>=70?'B':tot>=50?'C':tot>=40?'D':'E';return{aoi,tot,g,rm:RM[g][0],mn:RM[g][1],pw:v.pw}}
+ const p=['p1','p2','p3'].filter(k=>v[k]!=null).map(k=>v[k]);if(!p.length)return null;
+ const a=p.reduce((x,y)=>x+y)/p.length,g=a>=80?'A':a>=70?'B':a>=60?'C':a>=50?'D':'E',sb=code(c,h)[0]==='S';
+ return{tot:a,g,sb,pts:sb?(g==='E'?0:1):{A:5,B:4,C:3,D:2,E:1}[g],rm:AD[g]}}
+function totPts(x,s){const P=[],S=[];subs(x.c).forEach(h=>{const r=D.m[[x.y,x.t,s,h].join('|')],k=r&&calc(x.c,h,r.v);if(k)(k.sb?S:P).push(k.pts)});
+ const t=P.sort((a,b)=>b-a).slice(0,3).concat(S.sort((a,b)=>b-a).slice(0,2)).reduce((a,b)=>a+b,0);
+ return{t,c:t>=15?'Excellent performance':t>=12?'Very good performance':t>=9?'Good performance':t>=6?'Fair, can do better':t>=3?'Weak, work harder':'Needs urgent improvement'}}
+/* ---------- nav / render ---------- */
+function tab(t){if(!D.s&&t!=='login'){toast('Please log in first');t='login'}if(t==='admin'&&!D.s.admin)t='marks';T=t;render()}
+function render(){const tb=[['login','🔐','Login'],['marks','✏️','Marks'],['review','📊','Review']];if(D.s&&D.s.admin)tb.push(['admin','🛡️','DOS Admin']);
+ $('#nv').innerHTML=tb.map(([k,i,l])=>`<a class="${k===T?'on':''}" onclick="tab('${k}')"><i>${i}</i>${l}</a>`).join('');
+ $('#v').innerHTML=({login:vLogin,marks:vMarks,review:vReview,admin:vAdmin})[T]();setPill();ib();window.scrollTo(0,0)}
+const sel=(a,v,f)=>`<select onchange="${f}(this.value)">${a.map(([k,l])=>`<option value="${esc(k)}" ${k==v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+function setX(k,v){D.x[k]=v;if(k==='c')D.x.h=null;save();render()}
+function setU(v){const[c,h]=v.split('|');D.x.c=c;D.x.h=h;save();render()}
+function ctxBar(){const x=cx(),s=D.s;
+ if(s.admin)return`<div class="card"><label>Class · Subject</label><div class="row">${sel(CL.map(c=>[c,c]),x.c,'setC')}${sel(subs(x.c).map(h=>[h,h+' ('+tbl(x.c)[h][0]+')']),x.h,'setH')}</div><label>Academic Year · Term</label><div class="row">${sel(YRS.map(y=>[y,y]),x.y,'setY')}${sel(TERMS.map(t=>[t,t]),x.t,'setT')}</div></div>`;
+ return`<div class="card"><span class="lock">🔒 ${x.y} • ${x.t}</span>${D.cfg.ok?'':' <small>(not yet confirmed online)</small>'}<label>Subject</label>${sel(s.un.map(u=>[u.c+'|'+u.h,u.c+' · '+u.h+' ('+tbl(u.c)[u.h][0]+')']),x.c+'|'+x.h,'setU')}<div class="row"><input id="ap" placeholder="Add another subject password"><button class="o" onclick="addPw()">Unlock</button></div></div>`}
+const setC=v=>setX('c',v),setH=v=>setX('h',v),setY=v=>setX('y',+v),setT=v=>setX('t',v);
+function addPw(){const e=PW[$('#ap').value.trim().toUpperCase()];if(!e)return toast('Invalid password');if(D.s.un.some(u=>u.c===e.c&&u.h===e.h))return toast('Already unlocked');D.s.un.push(e);D.x={c:e.c,h:e.h};save();render();toast('Unlocked '+e.c+' '+e.h)}
+/* ---------- login ---------- */
+function vLogin(){if(D.s)return`<div class="card"><h3>Logged in</h3><p><b>${esc(D.s.name)}</b><br>${D.s.admin?'Director of Studies (Admin) – everything unlocked':D.s.un.map(u=>u.c+' '+u.h).join(' · ')}</p><button onclick="tab('marks')">Go to Mark Entry</button><button class="o" onclick="logout()">Log out</button></div>`;
+ return`<div class="card"><h3>NSVS Login</h3><label>Name</label><input id="tn" placeholder="e.g. Mr. Okello" autocomplete="off"><label>Password</label><input id="pw" type="password" placeholder="Subject password or Admin" autocomplete="off"><button class="g" onclick="login()">Login</button><small>Subject teachers see only their own class and subject.</small></div>`}
+async function login(){const n=$('#tn').value.trim(),p=$('#pw').value.trim(),k=p.toUpperCase(),e=PW[k];if(!n||!p)return toast('Enter name and password');
+ if(k==='ADMIN')D.s={name:n,admin:1,ap:'Admin',un:[]};
+ else if(e)D.s={name:n,admin:0,un:[e]};
+ else if(url()&&navigator.onLine&&await post({action:'checkAdmin',adminPass:p}).then(r=>r.status==='ok',()=>0))D.s={name:n,admin:1,ap:p,un:[]};
+ else return toast('Invalid password');
+ D.x={};save();refresh();tab('marks')}
+function logout(){const p=pend().length;if(p&&!confirm(p+' marks are not synced yet and will sync when you next log in. Log out anyway?'))return;D.s=null;D.x={};save();T='login';render()}
+/* ---------- tab 1: marks ---------- */
+function res(x,s){const r=rec(x,s),k=r&&calc(x.c,x.h,r.v);if(!k)return'<small>No marks yet</small>';const st=r.st==='synced'?'☁️ synced':r.st==='rejected'?'⛔ rejected: '+esc(r.msg):'⏳ pending';
+ return(isA(x.c)?`Avg <b>${k.tot.toFixed(1)}%</b> · Grade <b>${k.g}</b> · <b>${k.pts}</b> pt · ${k.rm}<br>${['p1','p2','p3'].map((f,i)=>r.v[f]!=null?`P${i+1}:${pg(r.v[f])}`:'').filter(Boolean).join(' ')}`:`AOI <b>${k.aoi.toFixed(1)}</b>/20 · Total <b>${k.tot.toFixed(1)}</b>/100 · Project <b>${k.pw??'–'}</b>/10<br>Grade <b>${k.g}</b> – ${k.rm}`)+`<br><small>${st}</small>`}
+function card(x,s){const r=rec(x,s.sn),v=r?r.v:{},f=(k,l,mx)=>`<div><label>${l}</label><input type="number" inputmode="decimal" min="0" max="${mx}" step="any" value="${v[k]??''}" oninput="ent(this,'${s.sn}','${k}',${mx})"></div>`;
+ return`<div class="card"><b>${esc(s.name)}</b><br><small>${s.sn}</small><div class="g4">${isA(x.c)?f('p1','Paper 1 %',100)+f('p2','Paper 2 %',100)+f('p3','Paper 3 %',100):f('c1','C1 /10',10)+f('c2','C2 /10',10)+f('eot','EOT /80',80)+f('pw','Proj /10',10)}</div><div class="res" id="r${id(s.sn)}">${res(x,s.sn)}</div></div>`}
+function ent(e,s,f,mx){const x=cx(),v=e.value;if(v!==''&&(isNaN(v)||+v<0||+v>mx)){e.classList.add('bad');return toast('Not saved – allowed range is 0 to '+mx)}
+ e.classList.remove('bad');const k=key(x,s),st=D.st.find(q=>q.sn===s);let r=D.m[k];
+ if(r&&r.st==='rejected'&&!D.s.admin)return toast('This term is closed – cannot edit');
+ if(!r)r=D.m[k]={y:x.y,t:x.t,sn:s,c:x.c,n:st?st.name:s,h:x.h,v:{}};
+ if(v==='')delete r.v[f];else r.v[f]=+v;r.by=D.s.name;r.ts=Date.now();r.st='pending';save();$('#r'+id(s)).innerHTML=res(x,s);setPill();if(navigator.onLine)clearTimeout(ent.h),ent.h=setTimeout(syncPendingMarks,2500)}
+function vMarks(){const x=cx(),ad=D.s.admin;return ctxBar()+(ad?`<div class="row"><button class="g" onclick="addSt()">+ Add Student</button><button class="o" onclick="$('#csv').click()">Import CSV</button></div><input type="file" id="csv" accept=".csv,.txt" style="display:none" onchange="imp(this)">`:'')+`<small>${x.c} · ${x.h} · ${roster(x.c).length} students · ${isA(x.c)?'A-Level':'CBC'} · auto-saved</small><div style="margin-top:10px">${roster(x.c).map(s=>card(x,s)).join('')||'<div class="card">No students. '+(ad?'Add or import them.':'Connect online to load the class list.')+'</div>'}</div>`}
+function addSt(){const c=cx().c,n=prompt('Student full name:');if(!n||!n.trim())return;const mx=Math.max(0,...roster(c).map(s=>+s.sn.slice(-3)));D.st.push({sn:sn(c,mx+1),c,name:n.trim()});save();render()}
+function imp(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{let a=0,u=0,x=0;
+ r.result.split(/\r?\n/).forEach(l=>{const p=l.split(/[,;\t]/).map(z=>z.trim().replace(/^"|"$/g,'')),s=p.find(z=>/^NSVS\/\d+\/[A-F]\d+$/i.test(z));if(!s){x++;return}
+  const S=s.toUpperCase(),nm=p.find(z=>z&&z!==s)||S,c=CL['ABCDEF'.indexOf(S.split('/')[2][0])],e=D.st.find(q=>q.sn===S);if(e){e.name=nm;u++}else{D.st.push({sn:S,c,name:nm});a++}});
+ D.st.sort((p,q)=>p.sn.localeCompare(q.sn));save();render();toast(`Added ${a}, updated ${u}, skipped ${x}. Use DOS Admin > Push roster.`)};r.readAsText(f)}
+/* ---------- tab 2: review ---------- */
+function vReview(){const x=cx(),R=roster(x.c).map(s=>({s,r:rec(x,s.sn)})).map(o=>({...o,k:o.r&&calc(x.c,x.h,o.r.v)})),sc=R.filter(o=>o.k),n=sc.length,
+ mean=n?sc.reduce((a,o)=>a+o.k.tot,0)/n:0,pass=n?sc.filter(o=>o.k.tot>=PASS).length/n*100:0,G='ABCDE'.split(''),cnt=Object.fromEntries(G.map(g=>[g,sc.filter(o=>o.k.g===g).length])),mx=Math.max(1,...Object.values(cnt)),top=[...sc].sort((a,b)=>b.k.tot-a.k.tot).slice(0,5);
+ return ctxBar()+`<div class="card"><h3>${x.c} ${esc(x.h)} · ${x.y} ${x.t}</h3><div class="g4" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><b>${roster(x.c).length}</b><small>Students</small></div><div class="stat"><b>${mean.toFixed(1)}</b><small>Mean</small></div><div class="stat"><b>${pass.toFixed(0)}%</b><small>Pass (≥${PASS})</small></div></div>
+ <h3 style="margin-top:14px;font-size:14px">Grade distribution</h3>${G.map(g=>`<div style="display:flex;align-items:center;gap:8px;font-size:13px"><b style="width:16px">${g}</b><div class="bar" style="flex:1"><i style="width:${cnt[g]/mx*100}%"></i></div><span style="width:20px">${cnt[g]}</span></div>`).join('')}
+ <h3 style="margin-top:14px;font-size:14px">Top 5</h3>${top.map((o,i)=>`<div style="font-size:14px;padding:3px 0">${i+1}. ${esc(o.s.name)} – <b>${o.k.tot.toFixed(1)}</b> (${o.k.g})</div>`).join('')||'<small>No marks yet</small>'}</div>
+ <input placeholder="🔍 Search name or S/N" value="${esc(Q)}" oninput="Q=this.value;$('#pl').innerHTML=plist()"><div id="pl">${plist()}</div>`}
+function plist(){const x=cx(),q=Q.toLowerCase(),sc=roster(x.c).map(s=>({s,r:rec(x,s.sn)})).filter(o=>o.r&&calc(x.c,x.h,o.r.v)).sort((a,b)=>calc(x.c,x.h,b.r.v).tot-calc(x.c,x.h,a.r.v).tot),P={};sc.forEach((o,i)=>P[o.s.sn]=i+1);
+ return roster(x.c).filter(s=>(s.name+s.sn).toLowerCase().includes(q)).map(s=>{const r=rec(x,s.sn),k=r&&calc(x.c,x.h,r.v),v=r?r.v:{},tp=D.s.admin&&isA(x.c)?totPts(x,s.sn):null;
+ return`<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(s.name)}</b><span>${k?'🏅 '+P[s.sn]+'/'+sc.length:''}</span></div><small>${s.sn}</small>${!k?'<div class="res"><small>No marks yet</small></div>':(isA(x.c)?`<div class="res">P1 <b>${v.p1??'–'}</b> · P2 <b>${v.p2??'–'}</b> · P3 <b>${v.p3??'–'}</b><br>Avg <b>${k.tot.toFixed(1)}%</b> · ${k.g} · ${k.pts} pt (${k.rm})</div>`:`<div class="res">C1 <b>${v.c1??'–'}</b> · C2 <b>${v.c2??'–'}</b> · AOI <b>${k.aoi.toFixed(1)}</b>/20<br>EOT <b>${v.eot??'–'}</b>/80 · Project <b>${v.pw??'–'}</b>/10<br>Total <b>${k.tot.toFixed(1)}</b> · Grade <b>${k.g}</b> – ${k.rm}<br><small>${RM[k.g][1]}</small></div>`)+`<div class="bar"><i style="width:${Math.min(k.tot,100)}%"></i></div>`}${tp?`<div class="res">All subjects: <b>${tp.t}/17</b> – ${tp.c}</div>`:''}</div>`}).join('')||'<div class="card">No match.</div>'}
+/* ---------- tab 3: DOS admin ---------- */
+function vAdmin(){const x=cx();return`<div class="card"><h3>Active Term &amp; Year Control</h3><p>Current: <b>${D.cfg.y} • ${D.cfg.t}</b></p><div class="row">${sel(YRS.map(y=>[y,y]),D.cfg.y,'setAY')}${sel(TERMS.map(t=>[t,t]),D.cfg.t,'setAT')}</div><button class="g" onclick="activate()">Activate &amp; save to Google Sheet</button><small>Teachers can only enter marks for the active period; closed terms are rejected by the server.</small></div>
+ <div class="card"><h3>Class Roster</h3><div class="row"><button class="o" onclick="pushRoster()">⬆ Push roster</button><button class="o" onclick="pullRoster(1)">⬇ Pull roster</button></div></div>
+ <div class="card"><h3>Pull &amp; Export to Desktop Excel</h3><label>Academic Year · Term</label><div class="row">${sel(YRS.map(y=>[y,y]),x.y,'setY')}${sel(TERMS.map(t=>[t,t]),x.t,'setT')}</div><button class="g" onclick="pullExport()">⬇ Pull latest marks &amp; download .csv</button><small>Matches Results_Analysis_System_NilespringSVS_SMS.xlsm headings; Academic_Year and Term are added as the last two columns.</small></div>`}
+let _ay=null,_at=null;const setAY=v=>{_ay=+v},setAT=v=>{_at=v};
+async function activate(){const y=_ay||D.cfg.y,t=_at||D.cfg.t;if(!confirm(`Activate ${y} • ${t}? Teachers will only be able to enter marks for this period.`))return;
+ try{const r=await post({action:'setConfig',adminPass:D.s.ap,year:y,term:t});if(r.status!=='ok')throw r.message;D.cfg={y,t,ok:1};save();render();toast('Active period saved')}catch(e){toast('Failed: '+(e.message||e))}}
+async function pushRoster(){try{const r=await post({action:'saveStudents',adminPass:D.s.ap,students:D.st.map(s=>({sn:s.sn,c:s.c,name:s.name}))});if(r.status!=='ok')throw r.message;toast(r.count+' students saved to cloud')}catch(e){toast('Failed: '+(e.message||e))}}
+async function pullRoster(m){try{const r=await api({action:'getStudents'});if(r.status==='ok'&&r.students.length){D.st=r.students.map(s=>({sn:s.sn,c:s.c,name:s.name}));save();if(m)render();if(m)toast('Roster updated')}}catch(e){if(m)toast('Offline')}}
+async function pullExport(){const x=cx();try{const r=await api({action:'getMarks',adminPass:D.s.ap,year:x.y,term:x.t});if(r.status!=='ok')throw r.message;
+ r.rows.forEach(w=>{const c=w.Class,h=w.Dropdown_Heading,k=[w.Academic_Year,w.Term,w['S/N'],h].join('|'),ex=D.m[k];if(ex&&ex.st==='pending')return;
+  const n=z=>z===''||z==null?undefined:+z,v=isA(c)?{p1:n(w.AOI_20_or_P1),p2:n(w.EOT_80_or_P2),p3:n(w.Project_10_or_P3)}:{c1:n(w.C1_10),c2:n(w.C2_10),eot:n(w.EOT_80_or_P2),pw:n(w.Project_10_or_P3)};Object.keys(v).forEach(f=>v[f]===undefined&&delete v[f]);
+  D.m[k]={y:+w.Academic_Year,t:w.Term,sn:w['S/N'],c,n:w.Student_Name,h,v,by:w.Entered_By,st:'synced'}});save();
+ const H=['S/N','Class','Student_Name','Dropdown_Heading','Subject_Code','C1_10','C2_10','AOI_20_or_P1','EOT_80_or_P2','Project_10_or_P3','Total_Score','Grade','Points','Remark','Entered_By','Academic_Year','Term'],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',
+ b=new Blob(['\ufeff'+[H.join(','),...r.rows.map(w=>H.map(h=>q(w[h])).join(','))].join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download=`NSVS_Marks_${x.y}_${x.t.replace(' ','')}.csv`;document.body.appendChild(a);a.click();a.remove();toast(r.rows.length+' rows exported')}catch(e){toast('Failed: '+(e.message||e))}}
+/* ---------- sync engine ---------- */
+const url=()=>SCRIPT_URL&&!SCRIPT_URL.startsWith('PASTE'),
+api=q=>fetch(SCRIPT_URL+'?'+new URLSearchParams(q)).then(r=>r.json()),
+post=b=>fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
+async function pullCfg(){try{const r=await api({action:'getConfig'});if(r.status==='ok'){D.cfg={y:+r.Active_Year,t:r.Active_Term,ok:1};save()}}catch(e){}}
+async function refresh(){if(!url()||!navigator.onLine)return;await pullCfg();if(D.s&&!D.s.admin)await pullRoster(0);await syncPendingMarks();if(D.s)render()}
+async function syncPendingMarks(m){if(busy||!D.s)return;if(!url()){if(m===1)toast('Cloud URL not set in the app yet');return}
+ if(!navigator.onLine){if(m===1)toast('You are offline – marks are queued');return}
+ await pullCfg();const P=pend();if(!P.length){setPill();if(m===1)toast('All marks already synced');return}
+ busy=1;setPill();
+ try{const r=await post({action:'submit',adminPass:D.s.admin?D.s.ap:'',passes:D.s.admin?[]:D.s.un.map(u=>u.c+' '+code(u.c,u.h)),records:P.map(r=>({y:r.y,t:r.t,sn:r.sn,c:r.c,n:r.n,h:r.h,v:r.v,by:r.by}))});
+  if(r.status!=='ok')throw r.message;const rj={};(r.rejected||[]).forEach(z=>rj[z.key]=z.reason);
+  P.forEach(p=>{const k=[p.y,p.t,p.sn,p.h].join('|');if(rj[k]){p.st='rejected';p.msg=rj[k]}else if(p.ts===D.m[k].ts)p.st='synced'});save();
+  if(Object.keys(rj).length)toast(Object.keys(rj).length+' marks rejected by server')}catch(e){if(m===1)toast('Sync failed – will retry')}
+ busy=0;if(T==='marks'||T==='review')render();else setPill()}
+function setPill(){const el=$('#pill');if(!D.s){el.style.display='none';return}const p=pend().length,rj=Object.values(D.m).filter(r=>r.st==='rejected'&&allowed(r)).length;let c,t;
+ if(busy){c='#1565c0';t=`Syncing ${p} marks...`}else if(!navigator.onLine){c='#e08e00';t=`Offline • ${p} Marks Queued`}else if(p){c='#e08e00';t=`Online • ${p} Marks Pending`}else{c='#2e7d32';t='Online • All Marks Synced'}
+ el.style.display='flex';el.style.background=c;el.firstChild.textContent=t+(rj?` • ${rj} rejected`:'')}
+addEventListener('online',()=>{setPill();refresh()});addEventListener('offline',setPill);
+setInterval(()=>{if(navigator.onLine&&D.s)refresh()},30000);
+/* ---------- install banner + service worker ---------- */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib()});
+function ib(){const el=$('#ib'),sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(sa||ibOff||(!dp&&!ios)){el.style.display='none';return}
+ el.style.display='block';el.innerHTML=(dp?'<button onclick="inst()">Install App on Phone</button>':'📲 iPhone: Tap Share &gt; Add to Home Screen')+' <button class="o" onclick="ibOff=1;ib()">✕</button>'}
+async function inst(){if(!dp)return;dp.prompt();await dp.userChoice;dp=null;ib()}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+T=D.s?'marks':'login';render();if(D.s)refresh();
+</script></body></html>
